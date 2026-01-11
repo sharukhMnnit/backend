@@ -33,3 +33,6 @@ build/
 .vscode/
 /src/main/resources/application.properties
 /src/main/java/com/example/websocket/jwt/JwtUtils.java
+/src/main/java/com/example/websocket/resources/firebase-service-account.json
+
+src/main/resources/firebase-service-account.json

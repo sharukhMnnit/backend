@@ -144,9 +144,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.websocket.Repository.ChatRepository;
+import com.example.websocket.Repository.UserRepository;
 import com.example.websocket.model.ChatMessage;
 import com.example.websocket.model.ChatMessage.MessageStatus;
 import com.example.websocket.model.SignalMessage;
+import com.example.websocket.model.User;
+import com.example.websocket.service.FCMService;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -157,7 +160,10 @@ public class ChatController {
 
     @Autowired
     private ChatRepository chatRepository;
-
+    @Autowired
+    private FCMService fcmService;
+    @Autowired
+    private UserRepository userRepository;
     // --- 1. PUBLIC CHAT (WebSocket) ---
     @MessageMapping("/chat.sendMessage")
     @SendTo("/topic/public")
@@ -174,34 +180,32 @@ public class ChatController {
 
     // --- 2. PRIVATE CHAT (Updated for Echo/Optimistic UI) ---
     @MessageMapping("/chat.private")
-    public void receivePrivateMessage(@Payload ChatMessage chatMessage) {
-        
-        // A. Set Defaults
-        chatMessage.setStatus(MessageStatus.SENT);
-        chatMessage.setTimestamp(LocalDateTime.now().toString());
+public void receivePrivateMessage(@Payload ChatMessage chatMessage) {
+    
+    // 1. Save and Echo (Your existing code)
+    chatMessage.setStatus(MessageStatus.SENT);
+    ChatMessage saved = chatRepository.save(chatMessage);
+    
+    // Send via WebSocket (Existing code)
+    messagingTemplate.convertAndSendToUser(
+        chatMessage.getReceiver(), "/queue/messages", saved);
 
-        // B. Save to DB FIRST (Generates the real unique ID)
-        ChatMessage saved = chatRepository.save(chatMessage);
-
-        // C. Send to Receiver (So they see the message with the Real ID)
-        if (chatMessage.getReceiver() != null && !chatMessage.getReceiver().isEmpty()) {
-            messagingTemplate.convertAndSendToUser(
-                chatMessage.getReceiver(), 
-                "/queue/messages", 
-                saved 
-            );
-        }
-
-        // D. Send to Sender (THE ECHO)
-        // This gives the Sender the real DB ID so they can link Blue Ticks later
-        messagingTemplate.convertAndSendToUser(
-            chatMessage.getSender(), 
-            "/queue/messages", 
-            saved 
+    // 2. NEW: Send Android Push Notification
+    // Ideally, check if user is online first to save costs/bandwidth.
+    // For now, we can send it anyway; Android handles "silent" duplicates well.
+    
+    User receiver = userRepository.findByUsername(chatMessage.getReceiver()).orElse(null);
+    
+    if (receiver != null && receiver.getFcmToken() != null) {
+        fcmService.sendNotification(
+            receiver.getFcmToken(),
+            "New Message from " + chatMessage.getSender(),
+            chatMessage.getContent()
         );
-        
-        System.out.println("Message processed & saved with ID: " + saved.getId());
     }
+}
+
+ 
 
     // --- 3. MESSAGE READ ACKNOWLEDGMENT (Blue Ticks) ---
     @MessageMapping("/chat.ack")

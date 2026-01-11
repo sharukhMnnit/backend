@@ -6,6 +6,8 @@ import com.example.websocket.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,4 +55,11 @@ public class UserController {
         .map(u -> new UserSummary(u.getUsername()))
         .collect(Collectors.toList());
 }  
-} 
+   @PutMapping("/users/fcm-token")
+public ResponseEntity<?> updateFcmToken(@RequestBody String token, Principal principal) {
+    User user = userRepository.findByUsername(principal.getName()).orElseThrow();
+    user.setFcmToken(token);
+    userRepository.save(user);
+    return ResponseEntity.ok("Token updated");
+}
+}

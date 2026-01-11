@@ -14,6 +14,11 @@ public class User {
     private String password; // This will be encrypted (e.g., "$2a$10$...")
     private Set<String> friendIds = new HashSet<>();
     private Set<String> friendRequests = new HashSet<>();
+    // Inside your User class
+    private String fcmToken;
+
+    public String getFcmToken() { return fcmToken; }
+    public void setFcmToken(String fcmToken) { this.fcmToken = fcmToken; }
 
     // Constructors
     public User() {}
