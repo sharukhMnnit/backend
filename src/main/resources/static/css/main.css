@@ -1,0 +1,235 @@
+/* =========================================
+   1. GLOBAL & LAYOUT (Modern Reset)
+   ========================================= */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; height: 100vh;
+    background-color: #d1d7db; /* WhatsApp-like background */
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+/* FIXED: Removed invalid '#' from rgba */
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+
+/* =========================================
+   2. SIDEBAR (Glassmorphismish)
+   ========================================= */
+.user-list-container {
+    width: 30%; max-width: 350px;
+    background-color: #ffffff;
+    display: flex; flex-direction: column;
+    border-right: 1px solid #e0e0e0;
+    z-index: 2;
+}
+
+.user-list-header {
+    padding: 15px;
+    background-color: #f0f2f5;
+    border-bottom: 1px solid #d1d7db;
+}
+
+#userSearch {
+    width: 100%; padding: 10px 15px;
+    border-radius: 8px; border: 1px solid #f0f2f5;
+    background-color: #ffffff; outline: none;
+    transition: 0.3s;
+}
+#userSearch:focus { box-shadow: 0 0 0 2px #00a884; }
+
+/* Contact List */
+/* FIXED: Added list-style: none to remove indexing/bullets */
+.user-list {
+    list-style: none; 
+    padding: 0; 
+    margin: 0;
+    overflow-y: auto; 
+    flex-grow: 1;
+}
+
+.user-list li {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f5f6f6;
+    display: flex; align-items: center;
+    transition: all 0.2s;
+    cursor: pointer; /* Show hand cursor */
+}
+.user-list li:hover { background-color: #f5f6f6; }
+.user-list li.active { background-color: #f0f2f5; border-left: 4px solid #00a884; }
+
+.user-avatar {
+    width: 45px; height: 45px;
+    background: linear-gradient(135deg, #00a884, #008f6f);
+    border-radius: 50%; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 1.1rem;
+    margin-right: 15px;
+    flex-shrink: 0; /* Prevent shrinking */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.unread-badge {
+    background-color: #00a884; color: white;
+    border-radius: 50%; padding: 4px 8px;
+    font-size: 0.75rem; font-weight: 600;
+    margin-left: auto; display: none;
+}
+
+/* =========================================
+   3. CHAT AREA (The Wow Part)
+   ========================================= */
+.chat-container {
+    flex-grow: 1; display: flex; flex-direction: column;
+    background-color: #efeae2; /* WhatsApp Chat Background */
+    /* Background Pattern */
+    background-image: url("https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png");
+    background-blend-mode: overlay;
+    position: relative;
+}
+
+.chat-header {
+    padding: 10px 20px;
+    background-color: #f0f2f5;
+    border-bottom: 1px solid #d1d7db;
+    display: flex; justify-content: space-between; align-items: center;
+    height: 60px; z-index: 10;
+}
+
+#messageArea {
+    flex-grow: 1; overflow-y: auto;
+    padding: 20px 50px;
+    display: flex; flex-direction: column;
+    gap: 8px; 
+    list-style: none; /* No bullets for messages */
+}
+
+/* --- MESSAGE BUBBLES --- */
+.message-item {
+    max-width: 65%;
+    padding: 8px 12px;
+    border-radius: 7px;
+    position: relative;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    animation: slideIn 0.2s ease-out;
+    word-wrap: break-word; /* Prevent long text overflow */
+}
+
+/* Incoming Message (White) */
+.message-other {
+    align-self: flex-start;
+    background-color: #ffffff;
+    border-top-left-radius: 0; 
+}
+.message-other::before {
+    content: ""; position: absolute; top: 0; left: -10px;
+    width: 0; height: 0;
+    border: 10px solid transparent;
+    border-top-color: #ffffff;
+    border-right: 0; margin-top: 0;
+}
+
+/* Outgoing Message (Green) */
+.message-self {
+    align-self: flex-end;
+    background-color: #d9fdd3;
+    border-top-right-radius: 0; 
+}
+.message-self::before {
+    content: ""; position: absolute; top: 0; right: -10px;
+    width: 0; height: 0;
+    border: 10px solid transparent;
+    border-top-color: #d9fdd3;
+    border-left: 0; margin-top: 0;
+}
+
+/* Name of Sender */
+.msg-sender-name {
+    font-size: 0.75rem; font-weight: bold;
+    color: #e542a3; 
+    margin-bottom: 2px; display: block;
+}
+.message-self .msg-sender-name { display: none; } 
+
+/* Metadata (Time & Ticks) */
+.message-meta {
+    display: flex; justify-content: flex-end; align-items: center;
+    margin-top: 2px; gap: 4px;
+    float: right; margin-left: 10px; position: relative; top: 4px;
+}
+.message-time { font-size: 0.7rem; color: #999; }
+
+/* Ticks */
+.status-tick { font-size: 0.9rem; font-weight: bold; }
+.tick-sent { color: #999; }
+.tick-delivered { color: #999; }
+.tick-read { color: #53bdeb; } /* Blue Ticks */
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   4. INPUT AREA
+   ========================================= */
+.message-input-area {
+    padding: 10px 20px;
+    background-color: #f0f2f5;
+    display: flex; align-items: center; gap: 10px;
+}
+
+.message-input-area input[type="text"] {
+    flex-grow: 1; padding: 12px 15px;
+    border: none; border-radius: 8px;
+    background: #ffffff; outline: none;
+    font-size: 1rem;
+}
+
+.file-upload-label {
+    cursor: pointer; padding: 8px;
+    border-radius: 50%; color: #54656f;
+    transition: 0.2s;
+}
+.file-upload-label:hover { background-color: rgba(0,0,0,0.1); }
+
+.btn-send {
+    width: 45px; height: 45px; border-radius: 50%;
+    background-color: #00a884; color: white;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.btn-send:hover { background-color: #008f6f; }
+
+/* =========================================
+   5. VIDEO OVERLAY (Modern Floating)
+   ========================================= */
+#video-overlay {
+    display: none;
+    position: absolute; /* Changed from default to absolute */
+    top: 70px; right: 20px;
+    width: 320px;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px;
+    z-index: 9999;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+#video-overlay video {
+    width: 100%; border-radius: 5px; background: #000;
+}
+
+#localVideo {
+    width: 80px; position: absolute; bottom: 20px; right: 20px;
+    border: 2px solid white; border-radius: 5px; z-index: 10000;
+}
